@@ -75,3 +75,30 @@ find build-fcitx-qt6 -name 'libfcitxplatforminputcontextplugin-qt6.so'
 现场在人员管理搜索框按 `Ctrl+空格` 切到中文，键入 `nihao` 后成功上屏「你好」。本次实际操作验证覆盖人员搜索框，测试文字随后清空。修复落在 Qt 运行环境，人员管理界面的 QML 和业务逻辑沿用原实现。 [原始诊断记录](codex://threads/01a1aeae-dd38-78c3-ad99-af44786f217f)
 
 要把这次修复带到其他机器，可以在发布时把桥接插件和 Qt 运行库一起收进归档。完整过程见 [Qt 6 Linux 打包实战](Qt6%20Linux打包实战与Fcitx插件分发.md)。
+
+## 2026 年 12 月 11 日复查：启动进程缺少输入法设置
+
+麒麟 2 再次出现中文输入异常时，Qt 6.8.3 Kit 里的 Fcitx 桥接插件仍在，`ldd` 也没有报缺库。客户端和 Fcitx 4 使用同一个 `DISPLAY` 和 D-Bus 会话，但客户端的 `/proc/<PID>/environ` 里没有 `QT_IM_MODULE`，`/proc/<PID>/maps` 只显示 `compose` 输入法插件。备机从解压的发布包运行，包内也有桥接插件，原客户端进程同样缺少 `QT_IM_MODULE`。前一次需要补装插件，这一次需要让启动入口给 Qt 传入输入法设置。
+
+麒麟 2 先在 Qt 环境脚本 `~/Qt/qt6-8.3-env.sh` 补上 `QT_IM_MODULE` 的默认值并重启客户端。为让后续构建和发布也带上这一步，项目的 `scripts/run-redconf-linux.sh` 在执行 `RedConfClient` 前加入以下逻辑。桌面快捷方式和 SSH 启动都应经过包装脚本。
+
+```sh
+# SSH 启动可能缺少桌面输入法设置，检测到当前用户的 Fcitx 4 时补上默认值。
+if [ -z "${QT_IM_MODULE:-}" ] && [ -z "${QT_IM_MODULES:-}" ] &&
+    pgrep -u "$(id -u)" -x fcitx >/dev/null 2>&1; then
+    export QT_IM_MODULE=fcitx
+fi
+```
+
+启动后先查实际客户端进程的环境和已加载的库。若要在保留现有进程的情况下验证新版入口，可在同一个图形会话里临时清除输入法变量，用 `--help` 触发 Qt 初始化，再查找日志中插件的 `loaded library` 记录。
+
+```sh
+env -u QT_IM_MODULE -u QT_IM_MODULES QT_DEBUG_PLUGINS=1 \
+    /path/to/bin/run-redconf-linux.sh --help > qt-plugins.log 2>&1
+grep -E 'libfcitxplatforminputcontextplugin-qt6\.so.*loaded library' qt-plugins.log
+```
+
+- **麒麟 2**已用更新后的 Qt 环境脚本重启。新进程带有 `QT_IM_MODULE=fcitx`，进程映射确认桥接插件已加载，四屏窗口校验通过。仓库里的包装脚本改动将在后续构建时复制到启动目录。
+- **备机**已备份并更新发布包 `bin/` 下的包装脚本，桌面快捷方式指向该脚本。`--help` 验证确认脚本自动补上变量，Qt 成功加载包内的桥接插件。现有客户端继续运行，下次启动时应用更新。
+
+这次复查验证到了插件加载。人员管理搜索框的候选词和实际中文上屏仍需在桌面上确认。
