@@ -32,6 +32,7 @@
 - [Qt 元对象注解宏详解](docs/Qt%20元对象注解宏详解.md)：讲解 Q_OBJECT、Q_PROPERTY、QML_ELEMENT 等宏的本质、工作机制与 .NET/Java 对比。
 - [Qt C++ 接口类与纯虚函数](docs/Qt%20C++接口类与纯虚函数.md)：拆解纯虚常量成员函数、`Q_DECLARE_INTERFACE`/`Q_INTERFACES` 机制与虚析构函数的三种写法。
 - [C++ 友元类与友元函数](docs/C++友元类与友元函数.md)：讲解 `friend` 语法、访问控制、使用场景与 Qt 元对象系统的关系。
+- [Qt QScopeGuard 与 QScopedValueRollback——作用域管理实战](docs/Qt%20QScopeGuard与QScopedValueRollback——作用域管理实战.md) 结合窗口创建失败和嵌套清理，讲解 RAII、同步重入、`dismiss()` 与 `commit()`，附 Qt Core 可运行示例。
 - [Qt QML_SINGLETON 与 C++ 静态方法](docs/Qt%20QML_SINGLETON与C++静态方法.md)：区分 QML 单例对象、成员方法与静态入口，理解每引擎实例和进程共享配置。
 
 ### 事件循环、定时器与线程
