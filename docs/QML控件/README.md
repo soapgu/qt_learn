@@ -204,6 +204,7 @@ mindmap
 
 ## 相关资料
 
+- [QML 控件的自定义属性、方法与信号](QML控件的自定义属性、方法与信号.md) 从 ListView 的自定义方法理解作用范围和组件复用，对照 WPF 派生控件。
 - [Qt Quick/QML 学习资料](../QML学习资料.md) 从 WPF 和 Android 经验理解 QML 对象树。
 - [QML Signal 与分层事件流](../Qt%20QML%20Signal与分层事件流.md) 跟踪控件事件如何传递给业务层。
 - [Q_PROPERTY 与跨平台双向绑定对照](../Qt%20Q_PROPERTY与跨平台双向绑定对照.md) 理解属性通知与界面更新。
